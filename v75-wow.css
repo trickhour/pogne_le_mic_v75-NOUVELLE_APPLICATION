@@ -26,3 +26,7 @@ button,.p33button{font-family:"Trebuchet MS",Arial,sans-serif!important;font-siz
 .p33modes .p33modecopy strong,.p40modes .p33modecopy strong{font-size:.78rem!important;line-height:1.05!important;letter-spacing:.015em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important}
 .p33modes .p33modecopy span,.p40modes .p33modecopy span{font-size:.62rem!important;line-height:1.12!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important}
 .p33modes .p33modearrow,.p40modes .p33modearrow{position:static!important;right:auto!important;bottom:auto!important;justify-self:end!important;align-self:center!important;font-size:1.35rem!important}
+/* Avatars : vraies illustrations personnalisées dans le sélecteur */
+.p38avatarSelect{appearance:none!important;-webkit-appearance:none!important;background-image:var(--avatar-image),linear-gradient(135deg,#34104d,#170b2e)!important;background-size:38px 38px,100% 100%!important;background-position:8px center,center!important;background-repeat:no-repeat!important;padding-left:52px!important;color:#fff0b0!important;font-weight:800!important;text-shadow:0 1px 3px #16051f!important}
+.p38avatarSelect:focus{outline:2px solid #ffe58b!important;box-shadow:0 0 18px #ff55d8!important}
+.p38avatarSelect option{background:#241033;color:#fff0b0;font-weight:700}
