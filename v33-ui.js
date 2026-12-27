@@ -74,8 +74,8 @@ const voiceMemoryKey='pogne-host-rotation-v54';
 let voiceMemory=load(voiceMemoryKey,{}),hostSpeech=null,voiceSkip=null;
 if(!voiceMemory||typeof voiceMemory!=='object'||Array.isArray(voiceMemory))voiceMemory={};
 function chooseVoice(group){
- const canonical=group==='start'?'intro':group==='draw'||group==='wheel'?'word':group;
- const list=(VOICE_CUES[canonical]||[]).filter(name=>!String(window.POGNE_HOST_SCRIPT?.[name]||'').toLowerCase().includes('roue'));
+ const canonical=group==='start'?'intro':group==='draw'?'word':group;
+ const list=VOICE_CUES[canonical]||[];
  if(!list.length)return null;
  // One shared deck per context, persisted across saved parties and browser restarts.
  const v=window.PogneHostRotation?.pick(list,voiceMemory)||list[Math.floor(Math.random()*list.length)];
@@ -226,14 +226,13 @@ function speakRoast(roast){
 }
 
 function hostLine(lines){const options=lines.filter(x=>x!==previousHost);return previousHost=options[Math.floor(Math.random()*options.length)]||lines[0]}
-function hostReaction(rr){if(!rr?.win)return hostLine(['Pas de panique, la soirée est jeune!','Ouin, celle-là était corsée! Même Google aurait hésité deux secondes.','Le micro ne mord pas! Il fait juste semblant d’être intimidant.','Le public vous encourage, lâchez pas!','On n’est pas aux Olympiques du karaoké, amusez-vous!','Le prochain refrain est à vous!','Cette réponse-là a pris l’autobus dans la mauvaise direction.','On garde le sourire : personne n’a encore appelé la police du karaoké!']);const t=state.teams[rr.winner];if(rr.score>=5)return hostLine(['Incroyable! '+t.name+' décroche un jackpot spectaculaire!','C’est complètement déraisonnable, '+t.name+'! J’adore ça!','Wow! '+t.name+' vient de mettre le feu au studio, quelqu’un appelle les pompiers!']);if(t.streak>=5)return hostLine([t.name+' est en feu avec une série de '+t.streak+' réussites!',''+t.name+' est tellement en feu que même le micro demande de l’eau!','Une série de '+t.streak+' pour '+t.name+'! Le classement commence à transpirer.']);if(rr.lead)return hostLine([t.name+' prend la tête du classement!','Attention tout le monde, '+t.name+' vient de voler le volant!',''+t.name+' passe devant! Les autres équipes peuvent commencer à faire semblant d’être détendues.']);return hostLine(['Le public est debout!','Solide performance!','Le micro chauffe, ça sent le party!','Ça, c’est sur la coche!','On dirait qu’on a une vedette cachée!','Toute une performance, mes amis!','Même ma tante qui chante seulement à Noël aurait été impressionnée!'])+' Bravo '+t.name+'!'}
+function hostReaction(rr){if(!rr?.win)return hostLine(['Pas de panique, la soirée est jeune!','Ouin, celle-là était corsée! Même Google aurait hésité deux secondes.','Le micro ne mord pas! Il fait juste semblant d’être intimidant.','Le public vous encourage, lâchez pas!','On n’est pas aux Olympiques du karaoké, amusez-vous!','Le prochain refrain est à vous!','Cette réponse-là a pris l’autobus dans la mauvaise direction.','On garde le sourire : personne n’a encore appelé la police du karaoké!']);const t=state.teams[rr.winner];if(rr.score>=5)return hostLine(['Incroyable! '+t.name+' décroche un jackpot spectaculaire!','C’est complètement déraisonnable, '+t.name+'! J’adore ça!','Wow! '+t.name+' vient de mettre le feu au studio, quelqu’un appelle les pompiers!']);if(t.streak>=5)return hostLine([t.name+' est en feu avec une série de '+t.streak+' réussites!',''+t.name+' est tellement en feu que même la roue demande de l’eau!','Une série de '+t.streak+' pour '+t.name+'! Le classement commence à transpirer.']);if(rr.lead)return hostLine([t.name+' prend la tête du classement!','Attention tout le monde, '+t.name+' vient de voler le volant!',''+t.name+' passe devant! Les autres équipes peuvent commencer à faire semblant d’être détendues.']);return hostLine(['Le public est debout!','Solide performance!','Le micro chauffe, ça sent le party!','Ça, c’est sur la coche!','On dirait qu’on a une vedette cachée!','Toute une performance, mes amis!','Même ma tante qui chante seulement à Noël aurait été impressionnée!'])+' Bravo '+t.name+'!'}
 
 function open(hub=true,quiet=false){window.pogneStopLegacyAudio?.();preloadStudio();app.hidden=false;launcher.hidden=true;document.body.style.overflow='hidden';screen=hub?'hub':'game';render();if(!quiet){startMusic();if(hub)showBumper('🎤','POGNE LE MIC!','LE PARTY COMMENCE')}}
 function close(){stopHost();stopPrivatePlayer();cancelWheel();clearClip();if(state?.phase==='active')E.pause(state);persist();stopListening(false);stopMusic();stopEffect();stopHost();app.hidden=true;launcher.hidden=false;document.body.style.overflow='';}
 launcher.onclick=()=>open();
 function top(){const music=b(musicTimer?'♫ Musique ON':'♫ Musique OFF','music','','p35music');if(screen==='hub')return `<header class="p40nav"><div class="p40navLeft">${b('Comment jouer','tutorial')}${b('Banque musicale','bank')}</div><div class="p40navRight">${music}${b('⛶','fullscreen','aria-label="Plein écran"')}${b('⚙','settings','aria-label="Réglages"')}</div></header>`;return `<header class="p33top"><div class="p33brand"><img src="logo-wow.png" alt="Pogne le mic !"></div><div class="p33row">${music}${b('🎛 Régie','host')}${b('📺 Télé','tv')}${b('Accueil','hub')}${b('⚙ Réglages','settings')}</div></header>`}
-const MODE_ART={classic:'classic',time:'time',duel:'duel',jackpot:'jackpot',wild:'wild',recognition:'recognition',tournament:'tournament',showtime:'showtime',together:'together'};
-function modeCard(id,m){const art=MODE_ART[id]||'classic';return `<button class="p33mode v75ModeCard" style="--stagger:${Object.keys(E.MODES).indexOf(id)};--mode-art:url('mode-images/${art}.png')" type="button" data-action="mode" data-id="${id}"><span class="p33modeicon v75ModeArt" aria-hidden="true"></span><span class="p33modecopy"><strong>${escape(m.name)}</strong><span>${escape(m.desc)}</span></span><span class="p33modearrow" aria-hidden="true">›</span></button>`}
+function modeCard(id,m){return `<button class="p33mode" style="--stagger:${Object.keys(E.MODES).indexOf(id)}" type="button" data-action="mode" data-id="${id}"><span class="p33modeicon" aria-hidden="true">${m.icon}</span><span class="p33modecopy"><strong>${escape(m.name)}</strong><span>${escape(m.desc)}</span></span><span class="p33modearrow" aria-hidden="true">›</span></button>`}
 function hub(){return `<div class="p40home"><div class="p40hero"><img class="p40logo" src="logo-wow.png" alt="Pogne le mic !"><p>LE PARTY MUSICAL ULTIME</p><div class="p40showline"><span></span><i></i><span></span></div>${profileBar()}${state&&state.phase!=='podium'?`<div class="p40resume">${b('▶ Reprendre la partie','continue','','p33gold')}${b('🎛 Régie animateur','host')}</div>`:''}</div><section class="p40selector"><h1>Choisis ton mode de jeu</h1><div class="p33modes p40modes">${Object.entries(E.MODES).map(([id,m])=>modeCard(id,m)).join('')}</div></section><nav class="p40utility" aria-label="Autres fonctionnalités">${b('🎡 Roue musicale','legacy-new')}${b('📺 Mode télé','tv')}${b('📱 Buzzers Wi-Fi','host')}${b('📸 Photomaton','photo')}${b('🏆 Trophées','trophies')}${b('💾 Mes parties','saved')}${b('📊 Historique','records')}${b('🎛 Régie','host')}<a class="p33button" href="lecture-privee.html" target="_blank" rel="noopener noreferrer">🎧 Catalogue privé</a>${b('📲 Installer','install')}</nav><p class="p40version">V75 · 600 répliques · Régie privée · 2 000 mots · Tirage entièrement aléatoire</p></div>`}
 let bankSearch='',bankLimit=40;
 function bankRows(){const q=E.norm(bankSearch);const matches=bank.filter(x=>!q||E.norm([x.word,...x.songs[0],x.categoryLabel,x.year].join(' ')).includes(q));return `<p class="p33muted">${matches.length} chanson(s)</p>${matches.slice(0,bankLimit).map(x=>songAnswer(x)).join('')}${matches.length>bankLimit?b('Afficher plus','bank-more'):''}`}
@@ -383,19 +382,10 @@ function openMysteryPlatform(platform){
 }
 function recognitionPlayer(x){
  const hasLocal=clipSong===x?.id&&!!clipFile;
- const hasPreview=!!x?.previewUrl||location.protocol==='http:';
+ const hasPreview=!!x?.previewUrl;
  return '<section class="p45blind"><div class="p45disc" aria-hidden="true">♫</div><strong>EXTRAIT MYSTÈRE</strong><div id="p45ClipStatus" role="status">'+(hasPreview?'Prêt à jouer. Le titre reste caché.':'Aucun extrait direct pour cette chanson.')+'</div><div class="p33row">'+b('▶ Écouter l’extrait mystère','clip-play',hasPreview?'':'disabled','p33gold')+(hasPreview?b('Ⅱ Pause','clip-pause')+b('↺ Réécouter','clip-replay'):'')+'</div><div class="p33row">'+b('🎧 Régie sans réponses','clip-youtube')+'</div>'+(hasLocal||screen==='host'?'<div class="p45private"><label>Ajouter un extrait autorisé (MP3, M4A, WAV)<input id="p44LocalAudio" type="file" accept="audio/*"></label><p>Un fichier local peut remplacer l’extrait en ligne.</p></div>':'')+'<p class="p33muted">L’extrait mystère joue directement dans le jeu sans afficher le titre. Les boutons de secours peuvent révéler le titre.</p></section>'
 }
 let localClipURL=null,clipAudio=null,clipTimer=null,clipFile=null,clipSong=null;
-const localServerAudio=new Map();
-const localAudioNorm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim();
-const localAudioKey=(a,t)=>localAudioNorm(a)+'|'+localAudioNorm(t);
-function localAudioFor(x){
- if(!x?.songs?.[0])return '';
- const title=x.songs[0][0]||'',artist=x.songs[0][1]||'';
- return localServerAudio.get(localAudioKey(artist,title))||[...localServerAudio].find(([k])=>localAudioNorm(k).includes(localAudioNorm(title)))?.[1]||'';
-}
-const localAudioReady=fetch('/api/audio').then(r=>r.ok?r.json():[]).then(list=>{for(const f of list){const b=String(f.name).replace(/\.[^.]+$/,'').trim(),p=b.split(/\s+-\s+/);const artist=p.length>1?p[0]:'';const title=p.length>1?p.slice(1).join(' - '):b;localServerAudio.set(localAudioKey(artist,title),f.url)}}).catch(()=>{});
 function clipStatus(t){const el=$('p45ClipStatus');if(el)el.textContent=t}
 function dbClip(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('Stockage audio indisponible'));const req=window.indexedDB.open('pogne-extraits-audio-v69',1);req.onupgradeneeded=()=>req.result.createObjectStore('clips');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function clipDB(mode,id,file){const db=await dbClip();return new Promise((resolve,reject)=>{const tx=db.transaction('clips',mode),st=tx.objectStore('clips'),req=mode==='readonly'?st.get(id):st.put(file,id);tx.oncomplete=()=>{db.close();resolve(req.result)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error)}})}
@@ -414,8 +404,7 @@ async function playMystery(restart=false){
  try{
   if(clipSong!==id||!clipFile){clipFile=await clipDB('readonly',id);clipSong=id}
   if(state?.round!==r||state.phase!=='active'||!['game','host'].includes(screen))return;
-  await localAudioReady;
-  const source=clipFile||await freshPreviewURL(byId.get(id))||localAudioFor(byId.get(id));
+  const source=clipFile||await freshPreviewURL(byId.get(id));
   if(!source){clipStatus('Aucun extrait audio associé à cette chanson.');return}
   if(!clipAudio){localClipURL=clipFile?URL.createObjectURL(clipFile):source;clipAudio=new Audio(localClipURL);clipAudio.onended=()=>{pauseClip();clipStatus('Extrait terminé. À vous de jouer!')};clipAudio.onerror=()=>clipStatus('Préécoute indisponible. Essaie un autre extrait.')}
   if(restart||clipAudio.ended)clipAudio.currentTime=0;
