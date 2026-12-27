@@ -1,5 +1,5 @@
 (()=>{
-  const art={classic:'classic',time:'time',duel:'duel',jackpot:'jackpot',wild:'wild',recognition:'recognition',recognize:'recognition',tournament:'tournament',showtime:'showtime',together:'together'};
+  const art={classic:'classic',time:'radio',duel:'duel',jackpot:'jackpot',wild:'wild',recognition:'recognition',recognize:'recognition',tournament:'tournament',showtime:'showtime',together:'together'};
   function apply(){
     document.querySelectorAll('.p40modes .p33mode[data-id],.p33modes .p33mode[data-id],#modes18 button').forEach((card,index)=>{
       const ids=['classic','time','duel','jackpot','wild','recognition','tournament','showtime','together'];
