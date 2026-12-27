@@ -1,0 +1,17 @@
+/* Nouveau décor appliqué à l'ancienne application fonctionnelle. */
+body{background:radial-gradient(circle at 50% -10%,#8d1d83 0,#31105e 30%,#120724 65%,#07030f 100%)!important;color:#fff}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg at 50% 0%,transparent 0 12%,#ff4fc822 16%,transparent 22% 34%,#42d9ff1e 39%,transparent 46% 66%,#ffd45b1a 70%,transparent 78%);animation:decorSweep 12s linear infinite}
+main,#home18{background:linear-gradient(180deg,#160728e8,#281047e0 55%,#0a0418f2)!important;border-color:#ffce72!important;box-shadow:0 0 60px #ff36d066,inset 0 0 55px #ff50df1e!important}
+main h1,main h2,main h3,#home18 h2{font-family:Impact,"Arial Black",sans-serif!important;color:#ffe99a!important;text-shadow:0 0 10px #ff48d9,0 3px 0 #702045,0 0 28px #ffe274!important}
+#modes18 button,.p40modes .p33mode{border:2px solid #ffd779!important;border-radius:22px!important;overflow:hidden!important;background-size:cover!important;background-position:center!important;box-shadow:0 0 18px #ff40cf66,inset 0 0 20px #12001c88!important}
+#modes18 button:nth-child(1),.p40modes .p33mode:nth-child(1){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/classic.png')!important}
+#modes18 button:nth-child(2),.p40modes .p33mode:nth-child(2){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/time.png')!important}
+#modes18 button:nth-child(3),.p40modes .p33mode:nth-child(3){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/duel.png')!important}
+#modes18 button:nth-child(4),.p40modes .p33mode:nth-child(4){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/jackpot.png')!important}
+#modes18 button:nth-child(5),.p40modes .p33mode:nth-child(5){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/wild.png')!important}
+#modes18 button:nth-child(6),.p40modes .p33mode:nth-child(6){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/recognition.png')!important}
+#modes18 button:nth-child(7),.p40modes .p33mode:nth-child(7){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/tournament.png')!important}
+#modes18 button:nth-child(8),.p40modes .p33mode:nth-child(8){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/showtime.png')!important}
+#modes18 button:nth-child(9),.p40modes .p33mode:nth-child(9){background-image:linear-gradient(90deg,#180927eF,#18092788),url('mode-images/together.png')!important}
+#modes18 button:hover,.p40modes .p33mode:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.2)}
+@keyframes decorSweep{to{transform:rotate(360deg)}}
