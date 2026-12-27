@@ -1,0 +1,13 @@
+POGNE LE MIC! — VERSION LOCALE AVEC CHANSONS
+
+1. Créez le dossier C:\PogneAudio.
+2. Mettez vos fichiers MP3 dans C:\PogneAudio (pas dans OneDrive).
+3. Double-cliquez sur DEMARRER-JEU.bat dans ce dossier.
+4. Gardez la petite fenêtre noire ouverte pendant la partie.
+5. Le jeu s'ouvre dans le navigateur. Les chansons sont détectées automatiquement.
+
+Le bouton doit afficher « X CHANSONS DISPONIBLES ». Il n'est pas nécessaire de
+sélectionner les chansons une par une et elles ne sont pas envoyées sur GitHub.
+
+Si vous ajoutez des chansons pendant que le jeu est ouvert, actualisez la page
+(Ctrl+F5). Les noms de fichiers doivent idéalement être « Artiste - Titre.mp3 ».

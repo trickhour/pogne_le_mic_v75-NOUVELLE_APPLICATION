@@ -1,0 +1,14 @@
+POGNE LE MIC! — VERSION V75 PROPRE
+
+Cette version contient le jeu et la banque de mots/chansons.
+
+Fonctionnement :
+- le tirage est entièrement aléatoire;
+- la roue et le choix des catégories sont retirés;
+- les mots restent sur une seule ligne;
+- les extraits audio locaux sont limités à 30 secondes.
+
+Pour les chansons : ouvre le jeu, clique « CHARGER MES CHANSONS » et sélectionne ton dossier audio.
+Les MP3 ne sont pas inclus dans le dépôt GitHub afin d’éviter un téléversement de plusieurs centaines de Mo.
+
+Ouvre index.html pour démarrer le jeu.

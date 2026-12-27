@@ -1,0 +1,13 @@
+POGNE LE MIC! — V75 BASE PROPRE
+
+Cette version est la base de référence du jeu.
+
+Inclus :
+- décor disco extravagant et effets de scène;
+- illustrations originales pour les neuf modes;
+- typographie et révélations animées;
+- répliques d'animateur drôles et mordantes;
+- tirage aléatoire et modes de jeu actuels.
+
+Les chansons sont volontairement laissées de côté pour cette étape.
+Ne pas supprimer les fichiers de cette version : elle sert de nouvelle base.

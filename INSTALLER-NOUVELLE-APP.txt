@@ -1,0 +1,11 @@
+POGNE LE MIC! — NOUVELLE APPLICATION V75
+
+Cette application est une base propre et indépendante.
+
+Pour la démarrer :
+1. Double-cliquez sur DEMARRER-JEU.bat.
+2. Gardez la fenêtre PowerShell ouverte.
+3. Ouvrez http://localhost:8787/index.html?v=75local
+
+Le dossier mode-images contient les illustrations originales des modes.
+Les chansons sont volontairement laissées de côté pour le moment.

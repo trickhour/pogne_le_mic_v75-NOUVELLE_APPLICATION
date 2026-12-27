@@ -1,0 +1,40 @@
+/* V75 — GRAND SPECTACLE : décor, typographie et effets de scène */
+:root{--v75-pink:#ff39c8;--v75-gold:#ffe28a;--v75-blue:#54e9ff;--v75-purple:#6d2cff}
+html{background:#090316!important}
+body{background:radial-gradient(circle at 50% -10%,#8d1d83 0,#31105e 28%,#120724 62%,#07030f 100%)!important;color:#fff;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-3;pointer-events:none;background:conic-gradient(from 0deg at 50% 0%,transparent 0 9%,#ff4fc81c 12%,transparent 18% 31%,#42d9ff18 36%,transparent 43% 62%,#ffd45b18 67%,transparent 75%);animation:v75LightSweep 12s linear infinite}
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 18% 22%,#ff54d622 0 2px,transparent 3px),radial-gradient(circle at 78% 32%,#ffe58b22 0 2px,transparent 3px),radial-gradient(circle at 55% 78%,#5be9ff1c 0 2px,transparent 3px);background-size:170px 170px,230px 230px,190px 190px;animation:v75Stars 8s linear infinite}
+#p33App{position:relative;isolation:isolate;background:linear-gradient(180deg,#120723cc,#1b0c38c7 48%,#090414e8);border:1px solid #ffc9f855;box-shadow:0 0 80px #e83bdb3b,inset 0 0 80px #6c2ae82a}
+#p33App::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(102deg,transparent 0 13%,#fff2b30d 13.3% 13.7%,transparent 14% 27%,#f45bdf0c 27.3% 27.8%,transparent 28% 43%);animation:v75Beams 6s ease-in-out infinite alternate}
+#p33App h1,#p33App h2,#p33App h3{font-family:Impact,"Arial Black",sans-serif;letter-spacing:.045em;text-shadow:0 0 7px #ff50d8,0 3px 0 #6d1a4f,0 0 24px #ffd96f88}
+#p33App h1{font-size:clamp(2rem,6vw,4.8rem);color:#ffe89c;text-align:center;animation:v75Title 2.4s ease-in-out infinite alternate}
+#p33App h2{color:#ffeaa0}
+#p33App button,.p33button{background:linear-gradient(135deg,#4a1c71,#241247 52%,#57145d)!important;border:1px solid #ffd876!important;color:#fff4d0!important;box-shadow:0 4px 0 #351143,0 0 16px #d940d755!important;transition:transform .18s,filter .18s,box-shadow .18s!important}
+#p33App button:hover,.p33button:hover{transform:translateY(-3px) scale(1.025);filter:brightness(1.25);box-shadow:0 6px 0 #351143,0 0 30px #ff55dfcc!important}
+#p33App button:active,.p33button:active{transform:translateY(1px) scale(.98)}
+#p33App .p33panel,#p33App .p33card,#p33App .p33hero{border-color:#eab8ff66!important;background:linear-gradient(145deg,#35145bdd,#160a2de8 72%,#43135aee)!important;box-shadow:0 0 24px #d940d733,inset 0 0 25px #ff64e51a!important}
+#modeCards277{gap:18px!important}
+#modeCards277 button{min-height:130px!important;border-radius:24px!important;font-size:1.08rem!important;position:relative;overflow:hidden}
+#modeCards277 button::before{content:"✦";position:absolute;right:16px;top:10px;color:#ffe487;font-size:2rem;animation:v75Twinkle 1.3s ease-in-out infinite alternate}
+#modeCards277 button[aria-pressed="true"]{outline:3px solid #65f4ff;box-shadow:0 0 28px #ff43d9,0 0 55px #45e9ff66!important}
+.v75ModeCard{background-image:linear-gradient(90deg,#180927ef 0%,#180927c9 38%,#18092755 100%),var(--mode-art)!important;background-size:cover!important;background-position:center!important;min-height:150px!important}
+.v75ModeCard .v75ModeArt{display:none!important}.v75ModeCard .p33modecopy{position:relative;z-index:2;text-shadow:0 2px 8px #120319,0 0 14px #ff55d8}.v75ModeCard .p33modearrow{position:relative;z-index:2}
+.v75ModeCard::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 20%,#fff3b51f 48%,transparent 70%);transform:translateX(-110%);animation:v75CardSweep 4s ease-in-out infinite;pointer-events:none}
+#v75StageLights{position:fixed;inset:0;z-index:9990;pointer-events:none;overflow:hidden}
+#v75StageLights i{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff4ad;box-shadow:0 0 12px 5px #ff5bdc;animation:v75Particle 3s ease-in-out infinite}
+#v75StageBanner{margin:10px auto 16px;width:fit-content;max-width:90%;padding:8px 22px;border:1px solid #ffe18b;border-radius:999px;background:linear-gradient(90deg,#6d1b6be8,#26104ee8,#6d1b6be8);color:#ffe9a2;font-weight:900;letter-spacing:.16em;text-align:center;box-shadow:0 0 20px #ff43ce99;animation:v75Banner 2s ease-in-out infinite alternate}
+.p53hostCaption{position:relative!important;overflow:hidden;border:2px solid #ffe28a!important;border-radius:22px!important;background:linear-gradient(105deg,#240a42f5,#71105eef,#240a42f5)!important;box-shadow:0 0 18px #ff3fd0aa,inset 0 0 22px #ffd35b26!important;animation:v75CaptionIn .55s cubic-bezier(.2,1.5,.4,1) both}
+.p53hostCaption::before{content:"ON AIR  •  ANIMATEUR";display:block;color:#70f4ff;font-size:.72rem;font-weight:950;letter-spacing:.18em;margin-bottom:5px;text-shadow:0 0 10px #54efff}
+.p53hostCaption p{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(1.05rem,2.4vw,1.45rem)!important;line-height:1.35!important;color:#fff7df!important;text-shadow:0 0 8px #ff4bd5,0 2px 0 #5e1d59!important}
+.p53hostCaption strong{color:#ffe38b!important;font-family:Impact,"Arial Black",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.p33word{font-family:Impact,"Arial Black",sans-serif!important;font-size:clamp(3rem,10vw,8rem)!important;line-height:.95!important;color:#fff0aa!important;letter-spacing:.04em!important;text-transform:uppercase;text-shadow:0 4px 0 #8b3d16,0 0 12px #ff54dc,0 0 34px #ffe879!important;animation:v75WordReveal .7s cubic-bezier(.18,1.6,.35,1) both}
+.p33mission,.p33hero p{font-family:Georgia,"Times New Roman",serif!important;color:#ffeecb!important;line-height:1.5!important;text-shadow:0 0 8px #ff55da66}
+.p33toast{border:1px solid #ffe28a!important;border-radius:14px!important;background:linear-gradient(90deg,#3a145eef,#8c1b72ef)!important;box-shadow:0 0 22px #ff46d999!important;animation:v75CaptionIn .35s ease-out both}
+#p33App[data-urgent="true"]{animation:v75Urgent .55s ease-in-out infinite alternate}
+#p33App[data-phase="review"]{animation:v75Review .65s ease-out}
+#p33App[data-finale="true"]{box-shadow:0 0 80px #ffd64ecc,inset 0 0 100px #ff3fc944!important}
+.p33score.on{animation:v75Score 1.1s ease-in-out infinite alternate!important;filter:brightness(1.2)}
+.p33score strong{font-family:Impact,"Arial Black",sans-serif!important;color:#ffe799!important;text-shadow:0 0 12px #ff50d8}
+.v75TextPop{animation:v75TextPop .45s ease-out both}
+@keyframes v75LightSweep{to{transform:rotate(360deg)}}@keyframes v75Stars{to{background-position:170px 220px,-230px 180px,190px -190px}}@keyframes v75Beams{to{transform:translateX(4%) scale(1.08);opacity:.8}}@keyframes v75Title{to{filter:brightness(1.25);text-shadow:0 0 14px #ff50d8,0 3px 0 #6d1a4f,0 0 40px #ffe67d}}@keyframes v75Twinkle{to{transform:rotate(24deg) scale(1.35);filter:brightness(1.8)}}@keyframes v75Particle{0%{transform:translateY(110vh) scale(.2);opacity:0}20%{opacity:1}100%{transform:translate(10vw,-15vh) scale(1.4);opacity:0}}@keyframes v75Banner{to{letter-spacing:.23em;filter:brightness(1.18)}}@keyframes v75CardSweep{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes v75CaptionIn{0%{opacity:0;transform:translateY(-18px) scale(.96);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}@keyframes v75WordReveal{0%{opacity:0;transform:scale(.55) rotate(-4deg);filter:blur(8px)}70%{transform:scale(1.08) rotate(1deg)}100%{opacity:1;transform:none;filter:none}}@keyframes v75Urgent{to{box-shadow:0 0 90px #ff1744aa,inset 0 0 70px #ff174433}}@keyframes v75Review{0%{filter:brightness(2.4)}100%{filter:brightness(1)}}@keyframes v75Score{to{box-shadow:0 0 32px #ffe46c,0 0 58px #ff43d988}}@keyframes v75TextPop{0%{opacity:0;transform:translateY(10px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,#p33App::before,#p33App h1,#modeCards277 button::before,#v75StageLights i,#v75StageBanner{animation:none!important}}
