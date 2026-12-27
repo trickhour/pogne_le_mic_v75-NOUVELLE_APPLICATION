@@ -11,7 +11,8 @@ function event(root,cue,remaining){
  const old=root.querySelector('.p52event');if(old&&old.isConnected)old.remove();
  const el=document.createElement('div');el.className='p52event';el.setAttribute('data-kind',cue.kind);el.setAttribute('aria-hidden','true');el.style.setProperty('--duration',duration/1000+'s');
  const particles=Array.from({length:cue.kind==='calm'?12:34},(_,i)=>{const angle=(i*137.508)*Math.PI/180, r=160+(i*43%330);return '<i style="--dx:'+Math.round(Math.cos(angle)*r)+'px;--dy:'+Math.round(Math.sin(angle)*r)+'px;--size:'+(4+i%6)+'px;--delay:'+(i%5*.045)+'s;--color:'+colors[i%4]+'"></i>'}).join('');
- el.innerHTML='<div class="p52eventGlow"></div><div class="p52frame"></div><div class="p52eventBeams">'+[2,22,58,82].map((x,i)=>'<i style="--x:'+x+'%;--delay:'+i*.085+'s"></i>').join('')+'</div><div class="p52particles">'+particles+'</div><div class="p52eventCard"><div class="p52eventIcon">'+esc(cue.icon||'🎤')+'</div><strong class="p52eventTitle">'+esc(cue.title)+'</strong>'+(cue.subtitle?'<span class="p52eventSubtitle">'+esc(cue.subtitle)+'</span>':'')+'</div>';
+ const icon=String(cue.icon||'🎤').startsWith('img:')?'<img src="'+esc(String(cue.icon).slice(4))+'" alt="">':esc(cue.icon||'🎤');
+ el.innerHTML='<div class="p52eventGlow"></div><div class="p52frame"></div><div class="p52eventBeams">'+[2,22,58,82].map((x,i)=>'<i style="--x:'+x+'%;--delay:'+i*.085+'s"></i>').join('')+'</div><div class="p52particles">'+particles+'</div><div class="p52eventCard"><div class="p52eventIcon">'+icon+'</div><strong class="p52eventTitle">'+esc(cue.title)+'</strong>'+(cue.subtitle?'<span class="p52eventSubtitle">'+esc(cue.subtitle)+'</span>':'')+'</div>';
  root.append(el);setTimeout(()=>{if(el.isConnected)el.remove()},duration+100);return el;
 }
 window.PogneFX={ambient,event};

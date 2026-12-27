@@ -3,4 +3,4 @@ title Pogne le mic - serveur
 cd /d "%~dp0"
 start "Pogne le mic serveur" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
 timeout /t 4 /nobreak >nul
-start "Pogne le mic!" "http://localhost:8806/index.html?v=75wow16"
+start "Pogne le mic!" "http://localhost:8807/index.html?v=75wow17"

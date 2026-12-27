@@ -22,6 +22,7 @@ button,.p33button{font-family:"Trebuchet MS",Arial,sans-serif!important;font-siz
 /* Correction finale des cartes : icône dominante, texte lisible */
 .p33modes .p33mode,.p40modes .p33mode{display:grid!important;grid-template-columns:60% minmax(0,1fr) 18px!important;column-gap:5px!important;align-items:center!important;min-height:145px!important;height:auto!important;padding:8px 10px!important;position:static!important;overflow:visible!important}
 .p33modes .p33modeicon,.p40modes .p33modeicon{position:static!important;left:auto!important;top:auto!important;width:100%!important;height:125px!important;flex:none!important;background-size:125px auto!important;background-position:center!important;background-repeat:no-repeat!important}
+.p33modeRealIcon{display:block!important;width:125px!important;height:125px!important;margin:auto!important;object-fit:contain!important;filter:drop-shadow(0 0 12px #ff57d9)!important}
 .p33modes .p33modecopy,.p40modes .p33modecopy{position:static!important;left:auto!important;top:auto!important;width:auto!important;min-width:0!important;display:block!important;overflow:visible!important}
 .p33modes .p33modecopy strong,.p40modes .p33modecopy strong{font-size:.78rem!important;line-height:1.05!important;letter-spacing:.015em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important}
 .p33modes .p33modecopy span,.p40modes .p33modecopy span{font-size:.62rem!important;line-height:1.12!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important}

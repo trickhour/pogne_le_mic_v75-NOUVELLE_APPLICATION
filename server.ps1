@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$port = 8806
+$port = 8807
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$port/")
 $listener.Start()
