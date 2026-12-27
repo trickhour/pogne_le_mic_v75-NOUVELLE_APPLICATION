@@ -5,7 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote, unquote, urlparse
 
 ROOT = os.path.abspath(os.path.dirname(__file__))
-PORT = 8805
+PORT = 8806
 
 def audio_dirs():
     candidates = [
