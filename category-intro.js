@@ -27,14 +27,14 @@
       list.dataset.builtCount=String(select.options.length);
     }
     if(!document.getElementById('pogneCategoryChoices')){
-      const anchor=[...document.querySelectorAll('label,h3,p')].find(e=>/Rechercher une catégorie/i.test(e.textContent||''));
+      const anchor=[...document.querySelectorAll('label,h3,p')].find(e=>/Rechercher une catégorie/i.test(e.textContent||''))||[...document.querySelectorAll('input')].find(e=>/Rechercher une catégorie/i.test(e.placeholder||''));
       const data=Array.isArray(window.POGNE33_DATA)?window.POGNE33_DATA:[];
       const cats=[...new Map(data.map(x=>[x.category,x.categoryLabel||x.category])).entries()];
       if(anchor&&cats.length){
         const box=document.createElement('div');box.id='pogneCategoryChoices';box.className='categoryChoiceList';
         const saved=(()=>{try{return JSON.parse(localStorage.getItem('pogne-v33-config')||'{}').categories||[]}catch{return[]}})();const selected=new Set(saved);
         cats.forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.dataset.category=id;b.textContent=(selected.has(id)?'☑ ':'☐ ')+label;b.setAttribute('aria-pressed',String(selected.has(id)));b.onclick=()=>{if(selected.has(id))selected.delete(id);else selected.add(id);const vals=[...selected];b.textContent=(selected.has(id)?'☑ ':'☐ ')+label;b.setAttribute('aria-pressed',String(selected.has(id)));try{const c=JSON.parse(localStorage.getItem('pogne-v33-config')||'{}');c.categories=vals;localStorage.setItem('pogne-v33-config',JSON.stringify(c))}catch{};if(select){[...select.options].forEach(o=>{if(o.value===id)o.selected=selected.has(id)});select.dispatchEvent(new Event('change',{bubbles:true}))}};box.append(b)});
-        anchor.after(box);
+        (anchor.closest('label')||anchor).after(box);
       }
     }
   };
