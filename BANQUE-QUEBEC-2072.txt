@@ -1,4 +1,4 @@
 Banque intégrée dans le jeu.
-Entrées totales : 2072
-Ajouts québécois/francophones : 72
+Entrées totales : 7432
+Ajouts québécois/francophones : 65
 Les liens Spotify ouvrent la recherche Spotify correspondante.
