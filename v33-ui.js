@@ -73,7 +73,7 @@ cfg.roastBrowserFallback=true;
 cfg.autoNarration=true;
 // The Benoit host track is part of the playable build: never let an old saved
 // preference silently disable the announcer after an update.
-cfg.voice=true;cfg.roastVoice=true;cfg.hostVoice52=true;cfg.categories=[];store(CFG,cfg);
+cfg.voice=true;cfg.roastVoice=true;cfg.roastBrowserFallback=false;cfg.hostVoice52=true;cfg.categories=[];store(CFG,cfg);
 const TEAM_AVATARS=['🎤','⭐','🪩','🎸','🎧','🎹','🥁','🎷','🎺','🎵','🔥','⚡'];
 const TEAM_COLORS=['#ff68d4','#55dcff','#ffd166','#65efbd','#b99cff','#ff7d73','#8ee65b','#ff9f43','#70a1ff','#f78fb3'];
 cfg.avatars=Array.from({length:cfg.names.length},(_,i)=>TEAM_AVATARS.includes(cfg.avatars?.[i])?cfg.avatars[i]:TEAM_AVATARS[i%TEAM_AVATARS.length]);
@@ -157,6 +157,13 @@ function playCue(sound,onStart=()=>{},onDone=()=>{},withVoice=false){
  if(app.hidden){finish();return}
  if(prefs().sound&&name){asset('tv-'+name+'.mp3','cue',TV_LENGTH[name],voiceAfter)}else if(voices.length){voiceAfter()}else finish()
 }
+// Aucun secours de synthèse vocale robotique : un texte sans MP3 reste muet
+// jusqu'à ce qu'un véritable enregistrement de l'animateur soit fourni.
+if(window.speechSynthesis&&typeof window.speechSynthesis.speak==='function'){
+ const nativeSpeak=window.speechSynthesis.speak.bind(window.speechSynthesis);
+ window.speechSynthesis.speak=(utterance)=>{if(window.POGNE_DISABLE_ROBOT_HOST)return;return nativeSpeak(utterance)};
+}
+window.POGNE_DISABLE_ROBOT_HOST=true;
 let publicFx=null,fxCounter=0,lastScene='';
 function publishFx(kind,icon,title,subtitle='',duration=2600,local=true){
  publicFx={id:String(state?.start||'home')+':'+Date.now()+':'+(++fxCounter),kind,icon,title:String(title).slice(0,160),subtitle:String(subtitle).slice(0,180),duration:Math.round(Math.max(200,Math.min(8000,duration))),at:Date.now()};
@@ -303,9 +310,13 @@ const wheelColors=[['#6f072e','#fb2471'],['#641900','#ff951a'],['#473900','#dfae
 function availableWheel(){
  const rows=E.candidateRows(state,bank,archive),categoryCounts=new Map();
  for(const item of state.used){const cat=byId.get(item.id)?.category;if(cat)categoryCounts.set(cat,(categoryCounts.get(cat)||0)+1)}
- const options=[...new Map(rows.map(x=>[x.category,x.categoryLabel])).entries()].map(([id,label])=>({id,label,key:Math.random()}));
- options.sort((a,b)=>(categoryCounts.get(a.id)||0)-(categoryCounts.get(b.id)||0)||a.key-b.key);
- const list=options.slice(0,8);if(list.length===1)return Array.from({length:6},()=>list[0]);if(list.length===2)return [...list,...list,...list];if(list.length===3)return [...list,...list];return list
+const options=[...new Map(rows.map(x=>[x.category,x.categoryLabel])).entries()].map(([id,label])=>({id,label,key:Math.random(),used:categoryCounts.get(id)||0}));
+// La roue affiche huit secteurs lisibles, mais le tirage choisit parmi toute
+// la banque de catégories, et non plus seulement les huit premières.
+options.sort((a,b)=>a.used-b.used||a.key-b.key);
+const start=Math.floor(Math.random()*Math.max(1,options.length));
+const list=options.slice(start,start+8).concat(options.slice(0,Math.max(0,start+8-options.length)));
+if(list.length===1)return Array.from({length:6},()=>list[0]);if(list.length===2)return [...list,...list,...list];if(list.length===3)return [...list,...list];return list
 }
 function wheelOptions(){const key=state.start+':'+state.rounds+':'+state.used.length;if(wheelPlan?.key!==key)wheelPlan={key,options:availableWheel()};return wheelPlan.options}
 const p46point=(angle,r)=>[320+Math.sin(angle*Math.PI/180)*r,320-Math.cos(angle*Math.PI/180)*r];
