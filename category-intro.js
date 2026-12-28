@@ -38,5 +38,5 @@
       }
     }
   };
-  showCategories();setTimeout(showCategories,500);setTimeout(showCategories,1500);
+  showCategories();setTimeout(showCategories,500);setTimeout(showCategories,1500);let tries=0;const categoryPoll=setInterval(()=>{showCategories();if(++tries>30)clearInterval(categoryPoll)},500);
 })();
