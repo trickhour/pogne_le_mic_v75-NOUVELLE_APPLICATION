@@ -1,6 +1,10 @@
 /* Modes kept reliable without automatic song playback. */
 (function(){
   const hidden=new Set(['time','recognize','recognition','showtime']);
+  try{
+    const raw=localStorage.getItem('pogne-v33-config');
+    if(raw){const cfg=JSON.parse(raw);if(hidden.has(cfg.mode)){cfg.mode='classic';localStorage.setItem('pogne-v33-config',JSON.stringify(cfg));}}
+  }catch{}
   function apply(){
     document.querySelectorAll('[data-action="mode"][data-id],.p33mode[data-id]').forEach(card=>{
       if(hidden.has(card.dataset.id)) card.hidden=true;
