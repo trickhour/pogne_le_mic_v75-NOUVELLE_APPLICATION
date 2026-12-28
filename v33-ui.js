@@ -101,7 +101,7 @@ function mixStudio(){
 }
 function startMusic(){
  if(!prefs().music||app.hidden||micActive||musicTimer||(state?.phase==='active'&&state.round?.type==='recognition'))return;
- try{if(!studioBed){studioBed=new Audio('tv-bed.mp3');studioBed.loop=true;studioBed.preload='auto';studioBed.volume=0}musicTimer=1;mixStudio();studioBed.play().catch(()=>{musicTimer=null})}catch{musicTimer=null}
+ try{if(!studioBed){studioBed=new Audio('tv-bed.mp3');studioBed.loop=true;studioBed.preload='auto';studioBed.volume=0;studioBed.addEventListener('error',()=>{musicTimer=null;setToast('La piste d’ambiance est introuvable. Recharge la version corrigée.')},{once:true})}musicTimer=1;mixStudio();studioBed.play().catch(()=>{musicTimer=null;setToast('Clique encore une fois pour autoriser le son.')})}catch{musicTimer=null;setToast('Le son ne peut pas démarrer dans cette version.')}
 }
 function stopMusic(){musicTimer=null;if(bedFade)clearInterval(bedFade);bedFade=null;if(studioBed){studioBed.pause();studioBed.volume=0}}
 function releaseHostRound(){const r=hostHeldRound;hostHeldRound=null;if(r&&state?.round===r&&state.phase==='active'&&r.paused){E.resume(state);persist();const el=app.querySelector('[data-action="pause"]');if(el)el.textContent='Ⅱ Pause'}}
