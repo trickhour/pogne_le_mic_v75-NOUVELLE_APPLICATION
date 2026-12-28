@@ -87,6 +87,10 @@ function setHostSpeech(file){
  const key=file?.replace(/^host-/,'').replace(/\.mp3$/,'');hostSpeech=key?window.POGNE_HOST_SCRIPT?.[key]||null:null;
  const box=$('p53HostCaption'),line=$('p53HostWords');if(box)box.hidden=!hostSpeech;if(line)line.textContent=hostSpeech||'';broadcast();if(lan)lanSync()
 }
+function setHostCaptionText(text){
+ hostSpeech=String(text||'');const box=$('p53HostCaption'),line=$('p53HostWords');
+ if(box)box.hidden=!hostSpeech;if(line)line.textContent=hostSpeech;broadcast();if(lan)lanSync()
+}
 function hostCaption(){return '<aside id="p53HostCaption" class="p53hostCaption" '+(hostSpeech?'':'hidden')+'><span aria-hidden="true">🎙️</span><div><strong>L’animateur</strong><p id="p53HostWords" role="status">'+escape(hostSpeech||'')+'</p></div>'+b('Passer','skip-host','aria-label="Passer cette intervention de l’animateur"','p53skipHost')+'</aside>'}
 const cuePool=new Map();
 function preloadStudio(){const files=[...new Set([...Object.values(TV_CUES).map(n=>'tv-'+n+'.mp3'),...['intro','wheel','word','success','fail'].flatMap(k=>VOICE_CUES[k]||[]).map(n=>'host-'+n+'.mp3')])];for(const file of files){try{if(!cuePool.has(file)){const a=new Audio(file);a.preload='auto';cuePool.set(file,a)}}catch{}}}
@@ -212,10 +216,10 @@ function roastForResult(){
  used.add(id);store(roastDeckKey,[...used]);return {id,text:roastLines[id-1]};
 }
 function mariusFile(id){return 'voix-marius/roast-'+String(id).padStart(3,'0')+'.mp3'}
-function playMarius(file,onFailure=()=>{}){
+function playMarius(file,onFailure=()=>{},caption=''){
  stopEffect();const seq=cueSeq;let a,ended=false;
- const done=(failed=false)=>{if(ended||seq!==cueSeq)return;ended=true;if(a){a.onended=null;a.onerror=null;a.pause()}lastSound=null;mediaKind='cue';mixStudio();if(failed)onFailure()};
- try{a=new Audio(file);a.preload='auto';mediaKind='voice';lastSound=a;mixStudio();a.onended=()=>done();a.onerror=()=>done(true);a.play().catch(()=>done(true));setTimeout(()=>done(true),30000)}catch{done(true)}
+ const done=(failed=false)=>{if(ended||seq!==cueSeq)return;ended=true;if(a){a.onended=null;a.onerror=null;a.pause()}lastSound=null;mediaKind='cue';setHostCaptionText('');mixStudio();if(failed)onFailure()};
+ try{a=new Audio(file);a.preload='auto';mediaKind='voice';lastSound=a;setHostCaptionText(caption);mixStudio();a.onended=()=>done();a.onerror=()=>done(true);a.play().catch(()=>done(true));setTimeout(()=>done(true),30000)}catch{done(true)}
 }
 function speakRoast(roast){
  if(!roast||!cfg.voice||prefs().roastVoice===false||app.hidden)return;
@@ -223,7 +227,7 @@ function speakRoast(roast){
   if((prefs().roastBrowserFallback??cfg.roastBrowserFallback)!==true||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;
   try{const u=new SpeechSynthesisUtterance(roast.text);u.lang='fr-CA';u.rate=.98;u.pitch=1.05;u.volume=volume(prefs().voiceVolume??.8);const voices=speechSynthesis.getVoices?.()||[];const qc=voices.find(v=>/^fr-CA$/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));if(qc)u.voice=qc;roastUtterance=u;const done=()=>{if(roastUtterance===u){roastUtterance=null;mixStudio()}};u.onend=done;u.onerror=done;mixStudio();speechSynthesis.speak(u)}catch{roastUtterance=null;mixStudio()}
  };
- if(mariusIds.has(roast.id))playMarius(mariusFile(roast.id),fallback);else fallback();
+ if(mariusIds.has(roast.id))playMarius(mariusFile(roast.id),fallback,roast.text);else fallback();
 }
 
 function hostLine(lines){const options=lines.filter(x=>x!==previousHost);return previousHost=options[Math.floor(Math.random()*options.length)]||lines[0]}
