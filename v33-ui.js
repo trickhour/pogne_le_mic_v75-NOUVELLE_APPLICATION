@@ -103,7 +103,7 @@ function mixStudio(){
  if(lastSound)lastSound.volume=mediaKind==='voice'?volume(prefs().voiceVolume??.8):volume((prefs().effectsVolume??.72)*.80);
 }
 function startMusic(){
- if(!prefs().music||app.hidden||micActive||musicTimer||(state?.phase==='active'&&state.round?.type==='recognition'))return;
+ if(!prefs().music||app.hidden||musicTimer)return;
  try{if(!studioBed){studioBed=new Audio('tv-bed.mp3');studioBed.loop=true;studioBed.preload='auto';studioBed.volume=0;studioBed.addEventListener('error',()=>{musicTimer=null;setToast('La piste d’ambiance est introuvable. Recharge la version corrigée.')},{once:true})}musicTimer=1;mixStudio();studioBed.play().catch(()=>{musicTimer=null;setToast('Clique encore une fois pour autoriser le son.')})}catch{musicTimer=null;setToast('Le son ne peut pas démarrer dans cette version.')}
 }
 function stopMusic(){musicTimer=null;if(bedFade)clearInterval(bedFade);bedFade=null;if(studioBed){studioBed.pause();studioBed.volume=0}}
@@ -164,7 +164,7 @@ function applyAiVerdict(){
  setTimeout(()=>{if(!state||state.phase!=='active'||state.round!==judgedRound){aiLocked=false;return}const r=state.round;if(['word','hum'].includes(r.type))after(E.judge(state,true,bank));else if(r.type==='recognition')after(E.answer(state,byId.get(r.items[0]).songs[0][0],bank));else if(r.type==='year')after(E.answer(state,byId.get(r.items[0]).year,bank));else if(r.type==='decade')after(E.answer(state,Math.floor(byId.get(r.items[0]).year/10)*10,bank));else if(r.type==='duel')after(E.duel(state,micTranscript||'Réponse vocale',true,bank));aiLocked=false},850)
 }
 function startListening(){
- if(!SpeechRecognition||!prefs().aiJudge||!state||state.phase!=='active'||micActive)return false;stopHost();stopEffect();stopMusic();micTranscript='';aiVerdict=null;aiLocked=false;
+ if(!SpeechRecognition||!prefs().aiJudge||!state||state.phase!=='active'||micActive)return false;stopHost();stopEffect();micTranscript='';aiVerdict=null;aiLocked=false;startMusic();
  const r=state.round,x=byId.get(r.items[0]);speech=new SpeechRecognition();speech.lang=micLanguage(x);speech.continuous=false;speech.interimResults=true;speech.maxAlternatives=3;micActive=true;updateMicPanel();
  speech.onresult=e=>{let final='',interim='',confidence=0;for(let i=e.resultIndex;i<e.results.length;i++){const best=bestSpeechAlternative(e.results[i]);if(e.results[i].isFinal){final+=best.transcript+' ';confidence=Math.max(confidence,Number(best.confidence)||0)}else interim+=best.transcript+' '}micTranscript=(final||interim).trim();if(final.trim())aiVerdict=judgeTranscript(final.trim(),confidence);updateMicPanel();if(aiVerdict?.level==='confirmed'&&prefs().autoValidate)applyAiVerdict()};
  speech.onerror=e=>{micActive=false;aiVerdict={level:'check',reason:e.error==='not-allowed'?'Autorisation du micro refusée. Active-la dans ton navigateur.':'Le micro n’a pas compris la réponse. Utilise les boutons manuels.',text:'',confidence:0};if(prefs().music)startMusic();updateMicPanel()};
