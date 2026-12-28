@@ -40,6 +40,9 @@ if(!state||state.version!==33||!Array.isArray(state.teams)||!Array.isArray(state
 if(!Array.isArray(archive))archive=[];if(!Array.isArray(records))records=[];
 cfg={...{names:['Équipe 1','Équipe 2'],avatars:['🎤','⭐'],colors:['#ff68d4','#55dcff'],mode:'classic',categories:[],language:'all',goal:20,maxRounds:20,avoidHistory:true,finaleEnabled:true,voice:true,sound:true,music:true,aiJudge:true,autoMic:true,autoValidate:false,autoShow:false,roastVoice:true,roastBrowserFallback:true,musicVolume:.42,effectsVolume:.72,voiceVolume:.8,volume:.65,tutorialSeen:false,ambiance:'festif',partyTheme:'classic',partyTitle:'',partySurprises:true},...cfg};
 cfg.roastBrowserFallback=true;
+// Narration automatique : toutes les répliques peuvent être dites sans MP3.
+// La voix du navigateur est utilisée lorsqu'un enregistrement Benoit n'est pas disponible.
+cfg.autoNarration=true;
 if(!cfg.hostVoice52){cfg.voice=true;cfg.hostVoice52=true;store(CFG,cfg)}cfg.categories=[];store(CFG,cfg);
 const TEAM_AVATARS=['🎤','⭐','🪩','🎸','🎧','🎹','🥁','🎷','🎺','🎵','🔥','⚡'];
 const TEAM_COLORS=['#ff68d4','#55dcff','#ffd166','#65efbd','#b99cff','#ff7d73','#8ee65b','#ff9f43','#70a1ff','#f78fb3'];
@@ -117,7 +120,7 @@ function playCue(sound,onStart=()=>{},onDone=()=>{},withVoice=false){
  function asset(file,kind,duration,next){
   if(seq!==cueSeq)return;let a,ended=false,begun=false;const begin=()=>{if(begun||seq!==cueSeq)return;begun=true;start();if(kind==='voice')setHostSpeech(file)};
   const done=()=>{if(ended||seq!==cueSeq)return;ended=true;start();lastSound=null;if(kind==='voice'){voiceSkip=null;setHostSpeech(null)}next()};
-  try{a=cuePool.get(file)||new Audio(file);cuePool.set(file,a);a.currentTime=0;a.loop=false;mediaKind=kind;lastSound=a;mixStudio();a.onplaying=begin;a.onended=done;const failed=()=>{if(kind==='voice'){const key=file.replace(/^host-/,'').replace(/\.mp3$/,'');const text=window.POGNE_HOST_SCRIPT?.[key];if(text&&window.speechSynthesis&&window.SpeechSynthesisUtterance){setHostCaptionText(text);const u=new SpeechSynthesisUtterance(text);u.lang='fr-CA';u.rate=.98;u.volume=volume(prefs().voiceVolume??.8);window.speechSynthesis.speak(u)}}done()};a.onerror=failed;if(kind==='voice')voiceSkip=()=>{a.pause();done()};a.play().then(begin).catch(failed);setTimeout(start,350);setTimeout(()=>{if(seq===cueSeq&&!ended){a.pause();done()}},Math.ceil((duration+1)*1000))}catch{done()}
+  try{a=cuePool.get(file)||new Audio(file);cuePool.set(file,a);a.currentTime=0;a.loop=false;mediaKind=kind;lastSound=a;mixStudio();a.onplaying=begin;a.onended=done;const failed=()=>{if(kind==='voice'){const key=file.replace(/^host-/,'').replace(/\.mp3$/,'');const text=window.POGNE_HOST_SCRIPT?.[key];if(text&&window.speechSynthesis&&window.SpeechSynthesisUtterance){try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-CA';u.rate=.98;u.volume=volume(prefs().voiceVolume??.8);const voices=window.speechSynthesis.getVoices?.()||[];u.voice=voices.find(v=>/benoit/i.test(v.name))||voices.find(v=>/^fr-CA$/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));setHostCaptionText(text);u.onend=()=>setHostCaptionText('');u.onerror=()=>setHostCaptionText('');window.speechSynthesis.resume?.();window.speechSynthesis.speak(u)}catch{}}}done()};a.onerror=failed;if(kind==='voice')voiceSkip=()=>{a.pause();done()};a.play().then(begin).catch(failed);setTimeout(start,350);setTimeout(()=>{if(seq===cueSeq&&!ended){a.pause();done()}},Math.ceil((duration+1)*1000))}catch{done()}
  }
  const voiceAfter=()=>{const voice=voices.shift();if(voice&&cfg.voice&&!app.hidden)asset('host-'+voice+'.mp3','voice',7.5,voiceAfter);else finish()};
  if(app.hidden){finish();return}
@@ -225,9 +228,11 @@ function speakRoast(roast){
  if(!roast||!cfg.voice||prefs().roastVoice===false||app.hidden)return;
  const fallback=()=>{
   if((prefs().roastBrowserFallback??cfg.roastBrowserFallback)!==true||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;
-  try{const u=new SpeechSynthesisUtterance(roast.text);u.lang='fr-CA';u.rate=.98;u.pitch=1.05;u.volume=volume(prefs().voiceVolume??.8);const voices=speechSynthesis.getVoices?.()||[];const qc=voices.find(v=>/^fr-CA$/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));if(qc)u.voice=qc;roastUtterance=u;const done=()=>{if(roastUtterance===u){roastUtterance=null;mixStudio()}};u.onend=done;u.onerror=done;mixStudio();speechSynthesis.speak(u)}catch{roastUtterance=null;mixStudio()}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(roast.text);u.lang='fr-CA';u.rate=.98;u.pitch=1.05;u.volume=volume(prefs().voiceVolume??.8);const voices=speechSynthesis.getVoices?.()||[];const qc=voices.find(v=>/benoit/i.test(v.name))||voices.find(v=>/^fr-CA$/i.test(v.lang))||voices.find(v=>/^fr/i.test(v.lang));if(qc)u.voice=qc;setHostCaptionText(roast.text);roastUtterance=u;const done=()=>{if(roastUtterance===u){roastUtterance=null;setHostCaptionText('');mixStudio()}};u.onend=done;u.onerror=done;mixStudio();speechSynthesis.resume?.();speechSynthesis.speak(u)}catch{roastUtterance=null;mixStudio()}
  };
- if(mariusIds.has(roast.id))playMarius(mariusFile(roast.id),fallback,roast.text);else fallback();
+ // Les MP3 de démonstration ne doivent jamais remplacer la narration automatique.
+ // Cela garantit que les 600 répliques sont toutes prononcées, même sans fichier local.
+ fallback();
 }
 
 function hostLine(lines){const options=lines.filter(x=>x!==previousHost);return previousHost=options[Math.floor(Math.random()*options.length)]||lines[0]}
