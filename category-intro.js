@@ -28,16 +28,18 @@
     'Incontournables québécois':'Trouvez une chanson québécoise que presque tout le monde connaît.'
   };
   const explain=()=>{
-    const root=document.querySelector('#p33App');if(!root)return;
+    const root=document.querySelector('#p33App')||document.body;
     const panel=root.querySelector('.categoryIntroPatrick');
-    const setup=root.querySelector('[data-screen="setup"]')||root.querySelector('.p33cats')?.closest('.p33grid');
+    const setup=root.querySelector('[data-screen="setup"]')||root.querySelector('.p33cats')?.closest('.p33grid')||root.querySelector('#themeChips16')?.parentElement;
     if(!setup||panel)return;
+    const chips=root.querySelector('#themeChips16,.configChips246,.p33cats');
+    if(chips){chips.style.setProperty('display','grid','important');chips.style.setProperty('grid-template-columns','repeat(auto-fit,minmax(150px,1fr))','important');chips.style.setProperty('max-height','420px','important');chips.style.setProperty('overflow-y','auto','important');}
     const box=document.createElement('section');box.className='p33panel categoryIntroPatrick';
     const cats=[...root.querySelectorAll('.p33cats button,.configChips246 button,#themeChips16 button')]
       .map(b=>b.textContent.trim()).filter(Boolean);
     box.innerHTML='<h2>Comment jouer</h2><p>Choisis les catégories avec les cases. Pendant la partie, la roue pigera seulement dans les catégories cochées.</p><p><strong>Règle générale :</strong> le mot affiché doit se retrouver dans une chanson chantée par l’équipe. Les catégories servent à choisir le style de chanson.</p>'+
       (cats.length?'<div class="categoryHelpList">'+cats.map(c=>'<div><strong>'+c.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))+'</strong><span>'+((descriptions[c]||'Trouvez une chanson de cette catégorie qui contient le mot affiché.') .replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])))+'</span></div>').join('')+'</div>':'<p>Les cases de catégories apparaîtront juste en dessous.</p>');
-    root.querySelector('.p33hero')?.after(box);
+    (root.querySelector('.p33hero')||root.querySelector('#themeChips16')?.parentElement||setup).after(box);
   };
   const cleanVoices=()=>document.querySelectorAll('button,label,p,h3').forEach(el=>{if(/voix de l.?animateur|répliques humoristiques audio|voix du navigateur|écouter marius|tester une réplique/i.test(el.textContent||''))el.style.display='none'});
   explain();cleanVoices();new MutationObserver(()=>{explain();cleanVoices()}).observe(document.body,{childList:true,subtree:true});
