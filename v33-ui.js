@@ -3,6 +3,34 @@
 'use strict';
 const E=window.Pogne33,bank=window.POGNE33_DATA;
 if(!E||!Array.isArray(bank)||bank.length<1)return;
+// Répartition lisible des morceaux importés : on utilise l'artiste, le titre
+// et les mots-clés thématiques disponibles au lieu de laisser 5 000 entrées
+// dans une seule catégorie générique.
+const importedRules=[
+ ['Chansons d’amour',/amour|love|heart|kiss|kiss me|romance|bébé|baby|cherie|chérie|valentine/i],
+ ['Chansons de rupture',/break|goodbye|adieu|pleur|cry|alone|regret|sorry|hate|divorce/i],
+ ['Chansons de Noël',/noel|noël|christmas|xmas|santa|reindeer|winter|jingle/i],
+ ['Party québécois',/mes aïeux|alain-françois|la bottine souriante|les colocs|cowboys fringants/i],
+ ['Pop québécoise',/ginette reno|isabelle boulay|chantal pary|dany bédar|marie-mai|lara fabian|nicole martin|johanne blouin|éric lapointe/i],
+ ['Pop internationale',/madonna|britney|rihanna|michael jackson|cher|barbra streisand|celine|céline|kelly clarkson|bette midler|george michael/i],
+ ['Rock classique',/elvis|beatles|queen|bon jovi|beach boys|aerosmith|eagles|fleetwood mac|dire straits|rolling stones/i],
+ ['Hard rock',/metallica|skillet|iron maiden|ac\/dc|guns n.? roses|scorpions|linkin park|slipknot/i],
+ ['Dance',/aqua|eurodance|dance|club|disco|remix|dj |calvin harris|david guetta|avicii/i],
+ ['Rap français',/rap|booba|orelsan|stromae|maître gims|maitre gims|soprano|nekfeu/i],
+ ['Hip-hop américain',/eminem|nicki minaj|drake|50 cent|tupac|snoop|rihanna|kanye|jay-z/i],
+ ['Chansons pour enfants',/disney|pokemon|pokémon|barney|kids|enfant|children|générique jeunesse/i],
+ ['Ballades françaises',/dalida|joe dassin|claude barzotti|mireille mathieu|nana mouskouri|annie cordy|fernand gignac|françois|francoise|françoise/i],
+ ['Soul',/motown|soul|aretha|marvin gaye|stevie wonder|whitney houston/i],
+ ['Country moderne',/shania twain|country|dolly parton|kenny rogers|johnny cash|taylor swift/i]
+];
+for(const row of bank){
+ if(row.categoryLabel!=='Mes chansons importées')continue;
+ const text=[row.word,row.audioFile,...(row.songs||[]).flat()].join(' ');
+ const hit=importedRules.find(([,re])=>re.test(text));
+ const label=hit?hit[0]:'Pop internationale';
+ row.category='classified-'+label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+ row.categoryLabel=label;row.sourceCategory=label;
+}
 const byId=new Map(bank.map(x=>[x.id,x]));
 const cats=[...new Map(bank.map(x=>[x.category,x.categoryLabel])).entries()];
 const $=id=>document.getElementById(id);
