@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const E=window.Pogne33,bank=window.POGNE33_DATA;
-if(!E||!Array.isArray(bank)||bank.length!==2000)return;
+if(!E||!Array.isArray(bank)||bank.length<1)return;
 const byId=new Map(bank.map(x=>[x.id,x]));
 const cats=[...new Map(bank.map(x=>[x.category,x.categoryLabel])).entries()];
 const $=id=>document.getElementById(id);
