@@ -56,6 +56,18 @@ function create(config={}){
  return {version:33,mode,teams:names.map((name,i)=>({name,avatar:String(config.avatars?.[i]||['🎤','⭐','🪩','🎸','🎧','🎹','🥁','🎷','🎺','🎵'][i]||'🎤'),color:String(config.colors?.[i]||['#ff68d4','#55dcff','#ffd166','#65efbd','#b99cff'][i%5]),score:0,success:0,fail:0,streak:0,best:0,cards:[],shield:0,gold:0,jackpot:0,sabotage:0,eliminated:false})),partyTheme:['classic','christmas','birthday','camping','eighties'].includes(config.partyTheme)?config.partyTheme:'classic',partyTitle:String(config.partyTitle||'').trim().slice(0,60),partySurprises:config.partySurprises!==false,lastSurprise:0,categories:config.categories||[],language:config.language||'all',goal:Math.max(0,Math.min(999,Number(config.goal)||0)),maxRounds:Math.max(5,Math.min(100,Number(config.maxRounds)||20)),finaleEnabled:mode==='together'?false:config.finaleEnabled!==false,avoidHistory:config.avoidHistory!==false,ambiance:['tranquille','festif','dechaine'].includes(config.ambiance)?config.ambiance:'festif',collective:mode==='together'?{success:0,target:Math.max(3,Math.ceil(Math.max(5,Math.min(100,Number(config.maxRounds)||20))*.65)),publicAward:null,publicAwards:{}}:null,active:0,round:null,phase:'ready',rounds:0,used:[],history:[],finale:false,finaleLeft:0,jackpotStreak:0,events:[],tournament:mode==='tournament'?{stage:'qualifications',stageRounds:0}:null,settings:{voice:config.voice!==false,sound:config.sound!==false,music:config.music!==false,aiJudge:config.aiJudge!==false,autoMic:config.autoMic!==false,autoValidate:!!config.autoValidate,autoShow:config.autoShow===true,musicVolume:Math.max(0,Math.min(1,Number(config.musicVolume??.42))),effectsVolume:Math.max(0,Math.min(1,Number(config.effectsVolume??.72))),voiceVolume:Math.max(0,Math.min(1,Number(config.voiceVolume??.8))),volume:Math.max(0,Math.min(1,Number(config.volume??.65)))},start:Date.now()};
 }
 const hasYear=x=>Number.isInteger(x.year)&&x.year>=1800&&x.year<=2100;
+// Mode de jeu accessible : privilégie les mots courts et les mots de la vie
+// courante sans supprimer les autres mots de la banque.
+const EASY_WORDS=new Set('amour bébé bon cœur danse été fête feu fille garçon homme jour lune main maman mer nuit papa pluie rire soleil soir temps terre vie ami amis ange bébé chanson ciel cœur enfant enfants famille femme fleur maison matin musique nuit oiseau plaisir pont radio rêve rue chanson'.split(' '));
+function easyPool(rows){
+ const ranked=rows.slice().sort((a,b)=>{
+  const wa=norm(a.word),wb=norm(b.word);
+  const sa=(EASY_WORDS.has(wa)?100:0)+(wa.length<=6?25:wa.length<=9?10:0)-(wa.length>12?20:0);
+  const sb=(EASY_WORDS.has(wb)?100:0)+(wb.length<=6?25:wb.length<=9?10:0)-(wb.length>12?20:0);
+  return sb-sa;
+ });
+ return ranked.slice(0,Math.max(20,Math.ceil(ranked.length*.55)));
+}
 function candidateRows(s,bank,archive=[]){
  const mode=showMode(s);
  const usedKeys=new Set(s.used.map(u=>u.key)),usedWords=new Set(s.used.map(u=>u.word)),arch=new Set(s.avoidHistory?archive:[]);
@@ -81,7 +93,7 @@ function draw(s,bank,archive=[],rng=Math.random,now=Date.now(),wheelCategory=nul
  }
 
  if(event?.collective){challenge={type:'word',label:'Défi collectif',mission:event.mission?event.mission+' Trouvez une chanson contenant le mot.':'Toutes les équipes chantent ensemble une chanson contenant le mot.',seconds:30};event.bonus=1}
- let wheelPool=wheelCategory?available.filter(x=>x.category===wheelCategory):available;
+ let wheelPool=easyPool(wheelCategory?available.filter(x=>x.category===wheelCategory):available);
  const yearChallenge=['year','decade','order'].includes(challenge.type)||challenge.label==='Autre génération';
  if(yearChallenge)wheelPool=wheelPool.filter(hasYear);
  else if(challenge.type!=='recognition')wheelPool=wheelPool.filter(x=>!x.instrumental);
@@ -97,7 +109,7 @@ function draw(s,bank,archive=[],rng=Math.random,now=Date.now(),wheelCategory=nul
  let songs=[pick(wheelPool,rng)];
  if(challenge.type==='order'){const other=shuffle(available.filter(x=>hasYear(x)&&songKey(x)!==songKey(songs[0])&&x.year!==songs[0].year),rng);for(const x of other){if(songs.length===3)break;if(!songs.some(y=>songKey(y)===songKey(x)||y.year===x.year||norm(y.word)===norm(x.word)))songs.push(x)}if(songs.length!==3){songs=songs.slice(0,1);challenge={type:'decade',label:'Quelle décennie?',mission:'Devine la décennie de sortie.',seconds:30}}}
  for(const x of songs)reserve(s,x);
- const team=s.teams[s.active];let seconds=Math.max(10,challenge.seconds-team.sabotage)+(event?.gift==='time'?15:0);team.sabotage=0;
+ const team=s.teams[s.active];const easyBonus=challenge.type==='recognition'?0:10;let seconds=Math.max(10,challenge.seconds+easyBonus-team.sabotage)+(event?.gift==='time'?15:0);team.sabotage=0;
  s.round={...challenge,items:songs.map(x=>x.id),order:shuffle(songs.map(x=>x.id),rng),actor:s.active,starter:s.active,opponent:(s.active+1)%s.teams.length,submissions:[],seconds,remaining:seconds,deadline:challenge.type==='recognition'?null:now+seconds*1000,paused:challenge.type==='recognition',reply:false,replyOffered:false,referenceShown:false,result:null};
  if(challenge.label==='Autre génération')s.round.referenceDecade=Math.floor(songs[0].year/10)*10;
  if(challenge.label==='Tour du monde')s.round.referenceLanguage=songs[0].hintLanguage;
