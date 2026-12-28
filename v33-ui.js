@@ -117,7 +117,7 @@ function playCue(sound,onStart=()=>{},onDone=()=>{},withVoice=false){
  function asset(file,kind,duration,next){
   if(seq!==cueSeq)return;let a,ended=false,begun=false;const begin=()=>{if(begun||seq!==cueSeq)return;begun=true;start();if(kind==='voice')setHostSpeech(file)};
   const done=()=>{if(ended||seq!==cueSeq)return;ended=true;start();lastSound=null;if(kind==='voice'){voiceSkip=null;setHostSpeech(null)}next()};
-  try{a=cuePool.get(file)||new Audio(file);cuePool.set(file,a);a.currentTime=0;a.loop=false;mediaKind=kind;lastSound=a;mixStudio();a.onplaying=begin;a.onended=done;a.onerror=done;if(kind==='voice')voiceSkip=()=>{a.pause();done()};a.play().then(begin).catch(done);setTimeout(start,350);setTimeout(()=>{if(seq===cueSeq&&!ended){a.pause();done()}},Math.ceil((duration+1)*1000))}catch{done()}
+  try{a=cuePool.get(file)||new Audio(file);cuePool.set(file,a);a.currentTime=0;a.loop=false;mediaKind=kind;lastSound=a;mixStudio();a.onplaying=begin;a.onended=done;const failed=()=>{if(kind==='voice'){const key=file.replace(/^host-/,'').replace(/\.mp3$/,'');const text=window.POGNE_HOST_SCRIPT?.[key];if(text&&window.speechSynthesis&&window.SpeechSynthesisUtterance){setHostCaptionText(text);const u=new SpeechSynthesisUtterance(text);u.lang='fr-CA';u.rate=.98;u.volume=volume(prefs().voiceVolume??.8);window.speechSynthesis.speak(u)}}done()};a.onerror=failed;if(kind==='voice')voiceSkip=()=>{a.pause();done()};a.play().then(begin).catch(failed);setTimeout(start,350);setTimeout(()=>{if(seq===cueSeq&&!ended){a.pause();done()}},Math.ceil((duration+1)*1000))}catch{done()}
  }
  const voiceAfter=()=>{const voice=voices.shift();if(voice&&cfg.voice&&!app.hidden)asset('host-'+voice+'.mp3','voice',7.5,voiceAfter);else finish()};
  if(app.hidden){finish();return}
@@ -361,6 +361,7 @@ function openPrivatePlayer(){
  const url='lecture-privee.html?v=71&id='+encodeURIComponent(state.round.items[0])+'&token='+encodeURIComponent(privateRound);
  try{privatePlayer=window.open(url,'pogne-lecteur-prive','popup,width=900,height=720,resizable=yes,scrollbars=yes')}catch{privatePlayer=null}
  if(!privatePlayer){clipStatus('Fenêtre bloquée. Autorise les fenêtres contextuelles pour ce jeu, puis réessaie.');return}
+ try{const song=byId.get(state.round.items[0]),musicUrl=mysteryPlatformLink(song,'ytmusic');window.open(musicUrl,'pogne-youtube-music','noopener,noreferrer')}catch{}
  try{privatePlayer.focus()}catch{}
  clipStatus('Régie aveugle ouverte. Aucun titre affiché. Choisis une plateforme, puis démarre le chrono après avoir arrêté la lecture externe.');
 }
@@ -390,7 +391,7 @@ function openMysteryPlatform(platform){
 function recognitionPlayer(x){
  const hasLocal=clipSong===x?.id&&!!clipFile;
  const hasPreview=!!x?.previewUrl;
- return '<section class="p45blind"><div class="p45disc" aria-hidden="true">♫</div><strong>EXTRAIT MYSTÈRE</strong><div id="p45ClipStatus" role="status">'+(hasPreview?'Prêt à jouer. Le titre reste caché.':'Aucun extrait local. Utilise la Régie YouTube Music pour lancer la chanson.')+'</div><div class="p33row">'+b('▶ Écouter l’extrait mystère','clip-play',hasPreview?'':'disabled','p33gold')+(hasPreview?b('Ⅱ Pause','clip-pause')+b('↺ Réécouter','clip-replay'):'')+'</div><div class="p33row">'+b('🎧 Régie sans réponses','clip-youtube')+'</div>'+(hasLocal||screen==='host'?'<div class="p45private"><label>Ajouter un extrait autorisé (MP3, M4A, WAV)<input id="p44LocalAudio" type="file" accept="audio/*"></label><p>Un fichier local peut remplacer l’extrait en ligne.</p></div>':'')+'<p class="p33muted">L’extrait mystère joue directement dans le jeu sans afficher le titre. Les boutons de secours peuvent révéler le titre.</p></section>'
+ return '<section class="p45blind"><div class="p45disc" aria-hidden="true">♫</div><strong>EXTRAIT MYSTÈRE</strong><div id="p45ClipStatus" role="status">'+(hasPreview?'Prêt à jouer. Le titre reste caché.':'Aucun extrait local. Utilise la Régie YouTube Music pour lancer la chanson.')+'</div><div class="p33row">'+b('🎙️ Écouter la consigne','recognition-voice','', 'p33gold')+b('▶ Écouter l’extrait mystère','clip-play',hasPreview?'':'disabled','p33gold')+(hasPreview?b('Ⅱ Pause','clip-pause')+b('↺ Réécouter','clip-replay'):'')+'</div><div class="p33row">'+b('🎧 Régie sans réponses','clip-youtube')+'</div>'+(hasLocal||screen==='host'?'<div class="p45private"><label>Ajouter un extrait autorisé (MP3, M4A, WAV)<input id="p44LocalAudio" type="file" accept="audio/*"></label><p>Un fichier local peut remplacer l’extrait en ligne.</p></div>':'')+'<p class="p33muted">L’extrait mystère joue directement dans le jeu sans afficher le titre. Les boutons de secours peuvent révéler le titre.</p></section>'
 }
 let localClipURL=null,clipAudio=null,clipTimer=null,clipFile=null,clipSong=null;
 function clipStatus(t){const el=$('p45ClipStatus');if(el)el.textContent=t}
@@ -481,6 +482,7 @@ app.addEventListener('click',e=>{
  if(a==='clear-history'){if(id!=='confirmed'){askConfirmation('clear-history','Nouveau répertoire?','Les chansons déjà jouées pourront revenir. Tes trophées sont conservés.','Réinitialiser');return}archive=[];persist();render();return}
  if(a==='test-marius'){if(!cfg.voice){setToast('Active la voix avant de tester.');return}playMarius('voix-marius/extrait.mp3',()=>setToast('Le MP3 ne peut pas être lu. Essaie la page test-voix-marius.html.'));return}
  if(a==='test-roast'){const r=roastForResult();if(r){setToast(r.text);stopEffect();speakRoast(r)}return}
+ if(a==='recognition-voice'){playMarius('host-recognition.mp3',()=>setToast('La consigne audio est indisponible.'),'Voici l’extrait mystère! Écoutez bien, gardez vos yeux sur vos amis, et surtout, ne trichez pas avec votre téléphone.');return}
  if(a==='test-host'){if(!cfg.voice){setToast('Active la voix de l’animateur pour l’essayer.');return}const group=['intro','wheel','word','success','fail','mode-classic','jackpot'].includes(id)?id:'intro';playCue(null,()=>{},()=>{},group);return}
  if(a==='test-cue'){const cue=['wheel','reveal','success','jackpot','victory'].includes(id)?id:'success';playCue(cue,()=>showBumper('🪩',({wheel:'LA ROUE TOURNE',reveal:'CATÉGORIE RÉVÉLÉE',success:'BONNE RÉPONSE',jackpot:'JACKPOT!',victory:'VICTOIRE!'})[cue],'ESSAI SONORE',Math.round(TV_LENGTH[TV_CUES[cue]]*1000)));return}
  if(a==='test-audio'){startMusic();announce('Bienvenue à Pogne le mic, le party musical ultime!','intro',()=>showBumper('🪩','PLEINS FEUX!','SON • LUMIÈRES • ACTION',4100));return}
