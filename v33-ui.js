@@ -43,7 +43,9 @@ cfg.roastBrowserFallback=true;
 // Narration automatique : toutes les répliques peuvent être dites sans MP3.
 // La voix du navigateur est utilisée lorsqu'un enregistrement Benoit n'est pas disponible.
 cfg.autoNarration=true;
-if(!cfg.hostVoice52){cfg.voice=true;cfg.hostVoice52=true;store(CFG,cfg)}cfg.categories=[];store(CFG,cfg);
+// The Benoit host track is part of the playable build: never let an old saved
+// preference silently disable the announcer after an update.
+cfg.voice=true;cfg.roastVoice=true;cfg.hostVoice52=true;cfg.categories=[];store(CFG,cfg);
 const TEAM_AVATARS=['🎤','⭐','🪩','🎸','🎧','🎹','🥁','🎷','🎺','🎵','🔥','⚡'];
 const TEAM_COLORS=['#ff68d4','#55dcff','#ffd166','#65efbd','#b99cff','#ff7d73','#8ee65b','#ff9f43','#70a1ff','#f78fb3'];
 cfg.avatars=Array.from({length:cfg.names.length},(_,i)=>TEAM_AVATARS.includes(cfg.avatars?.[i])?cfg.avatars[i]:TEAM_AVATARS[i%TEAM_AVATARS.length]);
