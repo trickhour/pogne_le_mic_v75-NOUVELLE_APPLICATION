@@ -1,2 +1,11 @@
-Les lots de mots ont été intégrés à la banque.
-Pour ajouter les MP3 sans les téléverser sur GitHub, copie ton dossier audio dans ce dossier de l'application.
+BANQUE IMPORTÉE
+
+Les lots de mots retrouvés ont été intégrés dans v33-data.js.
+La banque contient maintenant les 2 000 entrées originales et les chansons/mots importés.
+
+Pour ajouter les fichiers audio sans les compresser :
+1. Ouvrir le dossier audio de tes chansons.
+2. Copier les MP3 dans le dossier audio de cette application.
+3. Garder les noms de fichiers originaux.
+
+Les noms de MP3 sont déjà associés aux mots dans la banque. Les fichiers audio restent sur ton ordinateur; ils ne sont pas téléversés automatiquement sur GitHub.
