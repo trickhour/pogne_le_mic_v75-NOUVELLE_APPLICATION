@@ -110,7 +110,7 @@ function stopMusic(){musicTimer=null;if(bedFade)clearInterval(bedFade);bedFade=n
 function releaseHostRound(){const r=hostHeldRound;hostHeldRound=null;if(r&&state?.round===r&&state.phase==='active'&&r.paused){E.resume(state);persist();const el=app.querySelector('[data-action="pause"]');if(el)el.textContent='Ⅱ Pause'}}
 function stopEffect(){if(roastUtterance){try{speechSynthesis.cancel()}catch{}roastUtterance=null}cueSeq++;voiceSkip=null;if(lastSound){lastSound.onended=null;lastSound.onerror=null;lastSound.pause();lastSound=null}releaseHostRound();hostPendingMic=null;setHostSpeech(null);mixStudio()}
 function stopHost(){stopEffect()}
-function requestAutoMic(){if(!prefs().autoMic||state?.phase!=='active'||['recognition','order','hum'].includes(state.round?.type))return;if(lastSound){hostPendingMic=state.round;return}startListening()}
+function requestAutoMic(){if(!prefs().autoMic||state?.phase!=='active'||['order','hum'].includes(state.round?.type))return;if(lastSound){hostPendingMic=state.round;return}startListening()}
 function playCue(sound,onStart=()=>{},onDone=()=>{},withVoice=false){
  stopEffect();const name=TV_CUES[sound],seq=cueSeq;let started=false,finished=false;
  const groups=cfg.voice?(Array.isArray(withVoice)?withVoice:typeof withVoice==='string'?[withVoice]:withVoice?[sound]:[]):[];
@@ -396,7 +396,7 @@ function openMysteryPlatform(platform){
 function recognitionPlayer(x){
  const hasLocal=clipSong===x?.id&&!!clipFile;
  const hasPreview=!!x?.previewUrl;
- return '<section class="p45blind"><div class="p45disc" aria-hidden="true">♫</div><strong>EXTRAIT MYSTÈRE</strong><div id="p45ClipStatus" role="status">'+(hasPreview?'Prêt à jouer. Le titre reste caché.':'Aucun extrait local. Utilise la Régie YouTube Music pour lancer la chanson.')+'</div><div class="p33row">'+b('🎙️ Écouter la consigne','recognition-voice','', 'p33gold')+b('▶ Écouter l’extrait mystère','clip-play',hasPreview?'':'disabled','p33gold')+(hasPreview?b('Ⅱ Pause','clip-pause')+b('↺ Réécouter','clip-replay'):'')+'</div><div class="p33row">'+b('🎧 Régie sans réponses','clip-youtube')+'</div>'+(hasLocal||screen==='host'?'<div class="p45private"><label>Ajouter un extrait autorisé (MP3, M4A, WAV)<input id="p44LocalAudio" type="file" accept="audio/*"></label><p>Un fichier local peut remplacer l’extrait en ligne.</p></div>':'')+'<p class="p33muted">L’extrait mystère joue directement dans le jeu sans afficher le titre. Les boutons de secours peuvent révéler le titre.</p></section>'
+ return '<section class="p45blind"><div class="p45disc" aria-hidden="true">♫</div><strong>EXTRAIT MYSTÈRE</strong><div id="p45ClipStatus" role="status">'+(hasPreview?'Prêt à jouer. Le titre reste caché.':'La chanson est prête dans YouTube Music. Clique pour la lancer.')+'</div><div class="p33row">'+b('🎙️ Écouter la consigne','recognition-voice','', 'p33gold')+b(hasPreview?'▶ Écouter l’extrait mystère':'▶ Lancer la chanson sur YouTube Music','clip-play','','p33gold')+(hasPreview?b('Ⅱ Pause','clip-pause')+b('↺ Réécouter','clip-replay'):'')+'</div><div class="p33row">'+b('🎧 Régie sans réponses','clip-youtube')+'</div>'+(hasLocal||screen==='host'?'<div class="p45private"><label>Ajouter un extrait autorisé (MP3, M4A, WAV)<input id="p44LocalAudio" type="file" accept="audio/*"></label><p>Un fichier local peut remplacer l’extrait en ligne.</p></div>':'')+'<p class="p33muted">La chanson s’ouvre dans un onglet animateur séparé; le titre reste caché aux joueurs. Le micro peut ensuite valider la réponse gratuitement.</p></section>'
 }
 let localClipURL=null,clipAudio=null,clipTimer=null,clipFile=null,clipSong=null;
 function clipStatus(t){const el=$('p45ClipStatus');if(el)el.textContent=t}
@@ -498,7 +498,7 @@ app.addEventListener('click',e=>{
  if(a==='souvenir'){downloadSouvenir();return}
  if(a==='clip-spotify'||a==='clip-ytmusic'){openMysteryPlatform(a==='clip-spotify'?'spotify':'ytmusic');return}
  if(a==='clip-youtube'){openPrivatePlayer();return}
- if(a==='clip-play'){playMystery();return}
+ if(a==='clip-play'){if(clipSong?.id===state?.round?.items?.[0]&&clipFile)playMystery();else if(state?.round?.type==='recognition')openPrivatePlayer();else playMystery();return}
  if(a==='clip-pause'){pauseClip();return}
  if(a==='clip-replay'){playMystery(true);return}
  if(a==='draw'){spinWheel();return}
